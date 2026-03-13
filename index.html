@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>今晚吃什么 🍽️</title>
+<style>
+  :root {
+    --primary: #FF6B81;
+    --primary-light: #FFF0F2;
+    --primary-dark: #E84363;
+    --secondary: #6C5CE7;
+    --secondary-light: #F0EEFF;
+    --accent: #FECA57;
+    --accent-warm: #FF9F43;
+    --bg: #FDF6F0;
+    --card: #FFFFFF;
+    --text: #2D3436;
+    --text-light: #636E72;
+    --text-muted: #B2BEC3;
+    --border: #F0E6DE;
+    --success: #00B894;
+    --shadow: 0 2px 16px rgba(255,107,129,0.10);
+    --shadow-lg: 0 8px 32px rgba(255,107,129,0.15);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* ===== Header ===== */
+  .header {
+    background: linear-gradient(135deg, var(--primary) 0%, #FF8E9E 50%, var(--accent-warm) 100%);
+    padding: 20px 20px 24px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 20px rgba(255,107,129,0.25);
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .header h1 {
+    color: #fff;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+
+  .header-date {
+    color: rgba(255,255,255,0.85);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  /* Role Switcher */
+  .role-switcher {
+    display: flex;
+    background: rgba(255,255,255,0.2);
+    border-radius: 12px;
+    padding: 3px;
+    backdrop-filter: blur(10px);
+  }
+
+  .role-btn {
+    flex: 1;
+    padding: 10px 0;
+    border: none;
+    background: transparent;
+    color: rgba(255,255,255,0.75);
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+  }
+
+  .role-btn.active {
+    background: #fff;
+    color: var(--primary);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+
+  .role-btn span {
+    display: block;
+    font-size: 11px;
+    font-weight: 400;
+    margin-top: 2px;
+    opacity: 0.8;
+  }
+
+  /* ===== Main Content ===== */
+  .main {
+    padding: 16px;
+    padding-bottom: 100px;
+  }
+
+  .section-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-title .icon {
+    font-size: 20px;
+  }
+
+  .badge {
+    background: var(--primary);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 20px;
+    margin-left: 6px;
+  }
+
+  /* ===== Chef Panel (女友端) ===== */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .add-dish-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+  }
+
+  .input-group {
+    margin-bottom: 14px;
+  }
+
+  .input-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-light);
+    margin-bottom: 6px;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 10px;
+  }
+
+  .input-row .input-group {
+    flex: 1;
+  }
+
+  input[type="text"], textarea, select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    color: var(--text);
+    background: var(--bg);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    font-family: inherit;
+    -webkit-appearance: none;
+  }
+
+  input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(255,107,129,0.12);
+  }
+
+  textarea {
+    resize: none;
+    height: 60px;
+  }
+
+  .tag-selector {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .tag {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--text-light);
+  }
+
+  .tag.selected {
+    background: var(--primary-light);
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  .btn-add {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 12px rgba(255,107,129,0.3);
+    margin-top: 4px;
+  }
+
+  .btn-add:active {
+    transform: scale(0.98);
+  }
+
+  /* Dish list */
+  .dish-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .dish-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    position: relative;
+    transition: all 0.3s;
+  }
+
+  .dish-card.selected {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    box-shadow: 0 2px 16px rgba(255,107,129,0.2);
+  }
+
+  .dish-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 8px;
+  }
+
+  .dish-name {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .dish-category {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: var(--secondary-light);
+    color: var(--secondary);
+  }
+
+  .dish-desc {
+    font-size: 13px;
+    color: var(--text-light);
+    line-height: 1.5;
+    margin-bottom: 10px;
+  }
+
+  .dish-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .dish-tag {
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 12px;
+    background: #FFF4E0;
+    color: var(--accent-warm);
+    font-weight: 500;
+  }
+
+  .dish-rating {
+    font-size: 13px;
+    color: var(--accent-warm);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .dish-actions {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: flex;
+    gap: 6px;
+  }
+
+  .btn-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s;
+  }
+
+  .btn-delete {
+    background: #FFF0F0;
+    color: #FF6B6B;
+  }
+
+  .btn-delete:active {
+    background: #FFE0E0;
+  }
+
+  /* ===== Order Panel (男友端) ===== */
+  .order-section {
+    margin-bottom: 24px;
+  }
+
+  .dish-card-order {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    border: 2px solid transparent;
+    position: relative;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+  }
+
+  .dish-card-order.picked {
+    border-color: var(--success);
+    background: #F0FFF8;
+  }
+
+  .dish-card-order.picked::after {
+    content: '✓';
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    width: 28px;
+    height: 28px;
+    background: var(--success);
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(0,184,148,0.3);
+  }
+
+  .pick-hint {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-align: center;
+    margin-top: 6px;
+  }
+
+  .btn-confirm-order {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: var(--radius);
+    background: linear-gradient(135deg, var(--success), #00CEC9);
+    color: #fff;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(0,184,148,0.3);
+    transition: all 0.2s;
+    margin-top: 16px;
+  }
+
+  .btn-confirm-order:active {
+    transform: scale(0.98);
+  }
+
+  .btn-confirm-order:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* ===== Rating Panel ===== */
+  .rating-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+
+  .rating-dish-name {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+
+  .rating-stars {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .star {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    background: #fff;
+    color: var(--text-muted);
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+
+  .star.filled {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(254,202,87,0.4);
+  }
+
+  .rating-comment {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    background: var(--bg);
+    font-family: inherit;
+    resize: none;
+    height: 50px;
+  }
+
+  .rating-comment:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(254,202,87,0.15);
+  }
+
+  .btn-submit-rating {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: var(--radius);
+    background: linear-gradient(135deg, var(--accent), var(--accent-warm));
+    color: #fff;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(254,202,87,0.3);
+    margin-top: 12px;
+    transition: all 0.2s;
+  }
+
+  .btn-submit-rating:active {
+    transform: scale(0.98);
+  }
+
+  /* ===== Ranking Panel ===== */
+  .ranking-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: all 0.3s;
+  }
+
+  .rank-number {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--border);
+    color: var(--text-light);
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .rank-number.gold { background: linear-gradient(135deg, #FECA57, #FF9F43); color: #fff; }
+  .rank-number.silver { background: linear-gradient(135deg, #DFE6E9, #B2BEC3); color: #fff; }
+  .rank-number.bronze { background: linear-gradient(135deg, #FDCB6E, #E17055); color: #fff; }
+
+  .rank-info { flex: 1; }
+
+  .rank-name {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 3px;
+  }
+
+  .rank-stats {
+    font-size: 12px;
+    color: var(--text-light);
+  }
+
+  .rank-score {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--accent-warm);
+    flex-shrink: 0;
+  }
+
+  .rank-bar-wrap {
+    width: 60px;
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    margin-top: 4px;
+  }
+
+  .rank-bar {
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-warm));
+  }
+
+  /* ===== Empty State ===== */
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--text-muted);
+  }
+
+  .empty-state .icon {
+    font-size: 56px;
+    margin-bottom: 16px;
+    opacity: 0.7;
+  }
+
+  .empty-state p {
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* ===== Bottom Nav (for rating tab) ===== */
+  .sub-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    background: var(--card);
+    border-radius: var(--radius-sm);
+    padding: 4px;
+    box-shadow: var(--shadow);
+  }
+
+  .sub-tab {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    background: transparent;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-light);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .sub-tab.active {
+    background: var(--primary-light);
+    color: var(--primary);
+  }
+
+  /* ===== Toast ===== */
+  .toast {
+    position: fixed;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: rgba(45,52,54,0.92);
+    color: #fff;
+    padding: 12px 24px;
+    border-radius: 24px;
+    font-size: 14px;
+    font-weight: 500;
+    z-index: 999;
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    pointer-events: none;
+    backdrop-filter: blur(10px);
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ===== Confirm Modal ===== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+
+  .modal-overlay.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .modal {
+    background: #fff;
+    border-radius: 20px;
+    padding: 28px 24px;
+    width: 85%;
+    max-width: 320px;
+    text-align: center;
+    transform: scale(0.9);
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .modal-overlay.show .modal {
+    transform: scale(1);
+  }
+
+  .modal h3 {
+    font-size: 18px;
+    margin-bottom: 8px;
+  }
+
+  .modal p {
+    font-size: 14px;
+    color: var(--text-light);
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  .modal-actions button {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .btn-cancel {
+    background: var(--bg);
+    color: var(--text-light);
+  }
+
+  .btn-confirm {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  /* ===== Status Indicator ===== */
+  .status-bar {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid var(--border);
+  }
+
+  .status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .status-dot.waiting { background: var(--accent); }
+  .status-dot.ordered { background: var(--success); }
+  .status-dot.rated { background: var(--secondary); }
+
+  .status-text {
+    font-size: 13px;
+    color: var(--text-light);
+    font-weight: 500;
+  }
+
+  .status-text strong {
+    color: var(--text);
+  }
+
+  /* Animation */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .dish-card, .dish-card-order, .rating-card, .ranking-card {
+    animation: fadeUp 0.35s ease-out backwards;
+  }
+
+  /* Clear today */
+  .btn-clear-today {
+    padding: 8px 16px;
+    border: 1.5px solid rgba(255,255,255,0.4);
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    backdrop-filter: blur(5px);
+    transition: all 0.2s;
+  }
+
+  .btn-clear-today:active {
+    background: rgba(255,255,255,0.3);
+  }
+
+  /* Spice indicator */
+  .spice-level {
+    font-size: 12px;
+    color: #E17055;
+  }
+
+  /* History accordion */
+  .history-date {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-light);
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 10px;
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-top">
+    <div>
+      <h1>今晚吃什么</h1>
+      <div class="header-date" id="headerDate"></div>
+    </div>
+    <button class="btn-clear-today" onclick="clearToday()">清空今日</button>
+  </div>
+  <div class="role-switcher">
+    <button class="role-btn active" onclick="switchRole('chef')" id="btnChef">
+      👩‍🍳 她的菜单
+      <span>添加今日菜品</span>
+    </button>
+    <button class="role-btn" onclick="switchRole('diner')" id="btnDiner">
+      🍽️ 我来点菜
+      <span>选择今晚吃什么</span>
+    </button>
+    <button class="role-btn" onclick="switchRole('rank')" id="btnRank">
+      ⭐ 排行榜
+      <span>历史好评榜</span>
+    </button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Confirm Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h3 id="modalTitle">确认操作</h3>
+    <p id="modalDesc"></p>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">取消</button>
+      <button class="btn-confirm" id="modalConfirmBtn" onclick="confirmModal()">确认</button>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- ===== Chef Panel ===== -->
+  <div class="panel active" id="panelChef">
+    <div class="add-dish-card">
+      <div class="section-title"><span class="icon">✨</span> 添加今日菜品</div>
+      <div class="input-group">
+        <label>菜名</label>
+        <input type="text" id="dishName" placeholder="比如：红烧排骨、清炒时蔬...">
+      </div>
+      <div class="input-row">
+        <div class="input-group">
+          <label>分类</label>
+          <select id="dishCategory">
+            <option value="荤菜">🥩 荤菜</option>
+            <option value="素菜">🥬 素菜</option>
+            <option value="汤品">🍲 汤品</option>
+            <option value="主食">🍚 主食</option>
+            <option value="小食">🥟 小食</option>
+            <option value="饮品">🧋 饮品</option>
+            <option value="甜品">🍰 甜品</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>辣度</label>
+          <select id="dishSpice">
+            <option value="0">不辣</option>
+            <option value="1">微辣 🌶️</option>
+            <option value="2">中辣 🌶️🌶️</option>
+            <option value="3">重辣 🌶️🌶️🌶️</option>
+          </select>
+        </div>
+      </div>
+      <div class="input-group">
+        <label>备注（可选）</label>
+        <textarea id="dishDesc" placeholder="食材、做法、特别说明..."></textarea>
+      </div>
+      <div class="input-group">
+        <label>标签</label>
+        <div class="tag-selector" id="tagSelector">
+          <div class="tag" data-tag="家常" onclick="toggleTag(this)">家常</div>
+          <div class="tag" data-tag="快手" onclick="toggleTag(this)">快手</div>
+          <div class="tag" data-tag="费时" onclick="toggleTag(this)">费时</div>
+          <div class="tag" data-tag="下饭" onclick="toggleTag(this)">下饭</div>
+          <div class="tag" data-tag="清淡" onclick="toggleTag(this)">清淡</div>
+          <div class="tag" data-tag="外卖" onclick="toggleTag(this)">外卖</div>
+          <div class="tag" data-tag="新菜" onclick="toggleTag(this)">新菜</div>
+          <div class="tag" data-tag="他爱吃" onclick="toggleTag(this)">他爱吃</div>
+        </div>
+      </div>
+      <button class="btn-add" onclick="addDish()">添加到今日菜单</button>
+    </div>
+
+    <div class="section-title"><span class="icon">📋</span> 今日菜单 <span class="badge" id="todayCount">0</span></div>
+    <div class="dish-list" id="chefDishList"></div>
+    <div class="empty-state" id="chefEmpty">
+      <div class="icon">🍳</div>
+      <p>还没有添加今天的菜品<br>快来安排今晚的美味吧~</p>
+    </div>
+  </div>
+
+  <!-- ===== Diner Panel ===== -->
+  <div class="panel" id="panelDiner">
+    <div class="status-bar" id="orderStatus">
+      <div class="status-dot waiting"></div>
+      <div class="status-text">点击菜品卡片来<strong>选择</strong>今晚想吃的~</div>
+    </div>
+
+    <div class="section-title"><span class="icon">🍽️</span> 今日菜单</div>
+    <div class="dish-list" id="dinerDishList"></div>
+    <div class="empty-state" id="dinerEmpty">
+      <div class="icon">😋</div>
+      <p>她还没有更新今天的菜单<br>稍等一下吧~</p>
+    </div>
+    <button class="btn-confirm-order" id="btnOrder" style="display:none" onclick="confirmOrder()" disabled>确认选好了！</button>
+
+    <!-- After order: Rating -->
+    <div id="ratingSection" style="display:none; margin-top: 24px;">
+      <div class="section-title"><span class="icon">⭐</span> 餐后评价</div>
+      <div id="ratingList"></div>
+      <button class="btn-submit-rating" onclick="submitRatings()">提交评价</button>
+    </div>
+  </div>
+
+  <!-- ===== Ranking Panel ===== -->
+  <div class="panel" id="panelRank">
+    <div class="sub-tabs">
+      <button class="sub-tab active" onclick="switchRankTab('all', this)">全部</button>
+      <button class="sub-tab" onclick="switchRankTab('荤菜', this)">荤菜</button>
+      <button class="sub-tab" onclick="switchRankTab('素菜', this)">素菜</button>
+      <button class="sub-tab" onclick="switchRankTab('汤品', this)">汤品</button>
+      <button class="sub-tab" onclick="switchRankTab('主食', this)">主食</button>
+    </div>
+    <div id="rankList"></div>
+    <div class="empty-state" id="rankEmpty">
+      <div class="icon">🏆</div>
+      <p>还没有评价记录<br>吃完饭记得打分哦~</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ===== Data Layer (localStorage) =====
+const STORAGE_KEY = 'dinner_app_data';
+
+function getAppData() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) {
+    return {
+      todayMenu: [],      // {id, name, category, desc, spice, tags[], date}
+      todayOrder: [],      // [dish ids]
+      orderDate: null,
+      ratings: {},         // {dishName: [{score, comment, date}]}
+      history: []          // [{date, menu:[], order:[], ratings:{}}]
+    };
+  }
+  return JSON.parse(raw);
+}
+
+function saveAppData(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function getTodayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function getDisplayDate() {
+  const d = new Date();
+  const weekDays = ['日','一','二','三','四','五','六'];
+  return `${d.getMonth()+1}月${d.getDate()}日 星期${weekDays[d.getDay()]}`;
+}
+
+// Auto archive old data
+function autoArchive() {
+  const data = getAppData();
+  const today = getTodayStr();
+  if (data.todayMenu.length > 0 && data.todayMenu[0].date && data.todayMenu[0].date !== today) {
+    // Archive yesterday's data
+    data.history.unshift({
+      date: data.todayMenu[0].date,
+      menu: [...data.todayMenu],
+      order: [...data.todayOrder],
+    });
+    // Keep only last 30 days
+    if (data.history.length > 30) data.history = data.history.slice(0, 30);
+    data.todayMenu = [];
+    data.todayOrder = [];
+    data.orderDate = null;
+    saveAppData(data);
+  }
+}
+
+// ===== Init =====
+document.getElementById('headerDate').textContent = getDisplayDate();
+autoArchive();
+
+// ===== Role Switching =====
+let currentRole = 'chef';
+
+function switchRole(role) {
+  currentRole = role;
+  document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(role === 'chef' ? 'btnChef' : role === 'diner' ? 'btnDiner' : 'btnRank').classList.add('active');
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(role === 'chef' ? 'panelChef' : role === 'diner' ? 'panelDiner' : 'panelRank').classList.add('active');
+
+  if (role === 'chef') renderChefPanel();
+  else if (role === 'diner') renderDinerPanel();
+  else renderRankPanel();
+}
+
+// ===== Tag Selection =====
+function toggleTag(el) {
+  el.classList.toggle('selected');
+}
+
+function getSelectedTags() {
+  return [...document.querySelectorAll('#tagSelector .tag.selected')].map(t => t.dataset.tag);
+}
+
+function clearTags() {
+  document.querySelectorAll('#tagSelector .tag').forEach(t => t.classList.remove('selected'));
+}
+
+// ===== Chef Panel =====
+function addDish() {
+  const name = document.getElementById('dishName').value.trim();
+  if (!name) { showToast('请输入菜名~'); return; }
+
+  const data = getAppData();
+  const dish = {
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2,6),
+    name,
+    category: document.getElementById('dishCategory').value,
+    desc: document.getElementById('dishDesc').value.trim(),
+    spice: parseInt(document.getElementById('dishSpice').value),
+    tags: getSelectedTags(),
+    date: getTodayStr()
+  };
+
+  data.todayMenu.push(dish);
+  saveAppData(data);
+
+  // Clear form
+  document.getElementById('dishName').value = '';
+  document.getElementById('dishDesc').value = '';
+  document.getElementById('dishSpice').value = '0';
+  clearTags();
+
+  renderChefPanel();
+  showToast(`"${name}" 已添加!`);
+}
+
+function removeDish(id) {
+  const data = getAppData();
+  const dish = data.todayMenu.find(d => d.id === id);
+  showConfirm(`确定移除"${dish?.name}"吗？`, () => {
+    data.todayMenu = data.todayMenu.filter(d => d.id !== id);
+    data.todayOrder = data.todayOrder.filter(oid => oid !== id);
+    saveAppData(data);
+    renderChefPanel();
+    showToast('已移除');
+  });
+}
+
+function renderChefPanel() {
+  const data = getAppData();
+  const list = document.getElementById('chefDishList');
+  const empty = document.getElementById('chefEmpty');
+  const count = document.getElementById('todayCount');
+
+  const menu = data.todayMenu.filter(d => d.date === getTodayStr());
+  count.textContent = menu.length;
+
+  if (menu.length === 0) {
+    list.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+
+  empty.style.display = 'none';
+
+  // Get avg ratings for dishes
+  const ratings = data.ratings || {};
+
+  list.innerHTML = menu.map((dish, i) => {
+    const spice = '🌶️'.repeat(dish.spice);
+    const tags = dish.tags.map(t => `<span class="dish-tag">${t}</span>`).join('');
+    const avgRating = getAvgRating(dish.name, ratings);
+    const ratingHtml = avgRating > 0 ? `<div class="dish-rating">★ ${avgRating.toFixed(1)}</div>` : '';
+
+    return `<div class="dish-card" style="animation-delay:${i*0.06}s">
+      <div class="dish-actions">
+        <button class="btn-icon btn-delete" onclick="removeDish('${dish.id}')">✕</button>
+      </div>
+      <div class="dish-header">
+        <div class="dish-name">${dish.name}</div>
+        <div class="dish-category">${getCategoryEmoji(dish.category)} ${dish.category}</div>
+      </div>
+      ${dish.desc ? `<div class="dish-desc">${dish.desc}</div>` : ''}
+      <div class="dish-meta">
+        ${spice ? `<span class="spice-level">${spice}</span>` : ''}
+        ${tags}
+        ${ratingHtml}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ===== Diner Panel =====
+let pickedDishes = new Set();
+
+function renderDinerPanel() {
+  const data = getAppData();
+  const list = document.getElementById('dinerDishList');
+  const empty = document.getElementById('dinerEmpty');
+  const btnOrder = document.getElementById('btnOrder');
+  const ratingSection = document.getElementById('ratingSection');
+  const statusBar = document.getElementById('orderStatus');
+
+  const menu = data.todayMenu.filter(d => d.date === getTodayStr());
+  const hasOrdered = data.orderDate === getTodayStr() && data.todayOrder.length > 0;
+
+  if (menu.length === 0) {
+    list.innerHTML = '';
+    empty.style.display = 'block';
+    btnOrder.style.display = 'none';
+    ratingSection.style.display = 'none';
+    statusBar.innerHTML = `<div class="status-dot waiting"></div><div class="status-text">今日菜单还没出炉~</div>`;
+    return;
+  }
+
+  empty.style.display = 'none';
+
+  if (hasOrdered) {
+    // Show ordered dishes + rating
+    const ordered = menu.filter(d => data.todayOrder.includes(d.id));
+    statusBar.innerHTML = `<div class="status-dot ordered"></div><div class="status-text">已选好 <strong>${ordered.length}</strong> 道菜，吃完记得评价哦~</div>`;
+
+    list.innerHTML = ordered.map((dish, i) => `
+      <div class="dish-card-order picked" style="animation-delay:${i*0.06}s; cursor:default">
+        <div class="dish-header">
+          <div class="dish-name">${dish.name}</div>
+          <div class="dish-category">${getCategoryEmoji(dish.category)} ${dish.category}</div>
+        </div>
+        ${dish.desc ? `<div class="dish-desc">${dish.desc}</div>` : ''}
+      </div>
+    `).join('');
+
+    btnOrder.style.display = 'none';
+    renderRatingSection(ordered, data);
+    return;
+  }
+
+  // Not ordered yet — show menu for picking
+  ratingSection.style.display = 'none';
+  statusBar.innerHTML = `<div class="status-dot waiting"></div><div class="status-text">点击菜品卡片来<strong>选择</strong>今晚想吃的~</div>`;
+
+  const ratings = data.ratings || {};
+
+  list.innerHTML = menu.map((dish, i) => {
+    const isPicked = pickedDishes.has(dish.id);
+    const spice = '🌶️'.repeat(dish.spice);
+    const tags = dish.tags.map(t => `<span class="dish-tag">${t}</span>`).join('');
+    const avgRating = getAvgRating(dish.name, ratings);
+    const ratingHtml = avgRating > 0 ? `<div class="dish-rating">★ ${avgRating.toFixed(1)}</div>` : '';
+
+    return `<div class="dish-card-order ${isPicked?'picked':''}" style="animation-delay:${i*0.06}s" onclick="togglePick('${dish.id}')">
+      <div class="dish-header">
+        <div class="dish-name">${dish.name}</div>
+        <div class="dish-category">${getCategoryEmoji(dish.category)} ${dish.category}</div>
+      </div>
+      ${dish.desc ? `<div class="dish-desc">${dish.desc}</div>` : ''}
+      <div class="dish-meta">
+        ${spice ? `<span class="spice-level">${spice}</span>` : ''}
+        ${tags}
+        ${ratingHtml}
+      </div>
+    </div>`;
+  }).join('');
+
+  btnOrder.style.display = 'block';
+  btnOrder.disabled = pickedDishes.size === 0;
+  btnOrder.textContent = pickedDishes.size > 0 ? `确认选好了！(${pickedDishes.size}道)` : '请先选择菜品';
+}
+
+function togglePick(id) {
+  const data = getAppData();
+  if (data.orderDate === getTodayStr() && data.todayOrder.length > 0) return;
+
+  if (pickedDishes.has(id)) pickedDishes.delete(id);
+  else pickedDishes.add(id);
+  renderDinerPanel();
+}
+
+function confirmOrder() {
+  if (pickedDishes.size === 0) return;
+  showConfirm(`确认选好 ${pickedDishes.size} 道菜吗？`, () => {
+    const data = getAppData();
+    data.todayOrder = [...pickedDishes];
+    data.orderDate = getTodayStr();
+    saveAppData(data);
+    pickedDishes.clear();
+    renderDinerPanel();
+    showToast('已下单，开吃！');
+  });
+}
+
+// ===== Rating =====
+function renderRatingSection(dishes, data) {
+  const section = document.getElementById('ratingSection');
+  const ratingList = document.getElementById('ratingList');
+
+  // Check if already rated today
+  const todayRatings = data.ratings || {};
+  const alreadyRated = dishes.every(d => {
+    const arr = todayRatings[d.name] || [];
+    return arr.some(r => r.date === getTodayStr());
+  });
+
+  if (alreadyRated) {
+    section.style.display = 'block';
+    ratingList.innerHTML = dishes.map(dish => {
+      const r = (todayRatings[dish.name]||[]).find(r => r.date === getTodayStr());
+      return `<div class="rating-card">
+        <div class="rating-dish-name">${dish.name}</div>
+        <div class="rating-stars">${'★'.repeat(r?.score||0)}${'☆'.repeat(5-(r?.score||0))}</div>
+        ${r?.comment ? `<div class="dish-desc">${r.comment}</div>` : ''}
+        <div style="color:var(--success);font-size:13px;font-weight:500;margin-top:6px">已评价 ✓</div>
+      </div>`;
+    }).join('');
+    section.querySelector('.btn-submit-rating').style.display = 'none';
+    return;
+  }
+
+  section.style.display = 'block';
+  section.querySelector('.btn-submit-rating').style.display = 'block';
+
+  ratingList.innerHTML = dishes.map(dish => {
+    const existing = (todayRatings[dish.name]||[]).find(r => r.date === getTodayStr());
+    return `<div class="rating-card" data-dish="${dish.name}">
+      <div class="rating-dish-name">${dish.name}</div>
+      <div class="rating-stars">
+        ${[1,2,3,4,5].map(s => `<div class="star ${(existing?.score||0)>=s?'filled':''}" onclick="setRating(this, ${s})">${s}</div>`).join('')}
+      </div>
+      <textarea class="rating-comment" placeholder="简单说两句（可选）">${existing?.comment||''}</textarea>
+    </div>`;
+  }).join('');
+}
+
+function setRating(el, score) {
+  const stars = el.parentElement.querySelectorAll('.star');
+  stars.forEach((s, i) => {
+    s.classList.toggle('filled', i < score);
+  });
+  el.parentElement.dataset.score = score;
+}
+
+function submitRatings() {
+  const data = getAppData();
+  if (!data.ratings) data.ratings = {};
+
+  const cards = document.querySelectorAll('#ratingList .rating-card');
+  let allRated = true;
+
+  cards.forEach(card => {
+    const dishName = card.dataset.dish;
+    const starsContainer = card.querySelector('.rating-stars');
+    const score = parseInt(starsContainer.dataset.score) || 0;
+    const comment = card.querySelector('.rating-comment').value.trim();
+
+    if (score === 0) { allRated = false; return; }
+
+    if (!data.ratings[dishName]) data.ratings[dishName] = [];
+    // Remove today's existing rating for this dish
+    data.ratings[dishName] = data.ratings[dishName].filter(r => r.date !== getTodayStr());
+    data.ratings[dishName].push({ score, comment, date: getTodayStr() });
+  });
+
+  if (!allRated) {
+    showToast('每道菜都打个分吧~');
+    return;
+  }
+
+  saveAppData(data);
+  renderDinerPanel();
+  showToast('评价已保存！');
+}
+
+// ===== Ranking =====
+let rankFilter = 'all';
+
+function switchRankTab(tab, el) {
+  rankFilter = tab;
+  document.querySelectorAll('.sub-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderRankPanel();
+}
+
+function renderRankPanel() {
+  const data = getAppData();
+  const ratings = data.ratings || {};
+  const rankList = document.getElementById('rankList');
+  const rankEmpty = document.getElementById('rankEmpty');
+
+  // Calculate average ratings
+  let dishes = [];
+  for (const [name, records] of Object.entries(ratings)) {
+    if (records.length === 0) continue;
+    const avg = records.reduce((s,r) => s + r.score, 0) / records.length;
+    const count = records.length;
+    const latest = records[records.length-1].date;
+
+    // Find category from today's menu or history
+    let category = '其他';
+    const todayDish = data.todayMenu.find(d => d.name === name);
+    if (todayDish) category = todayDish.category;
+    else {
+      for (const h of data.history) {
+        const hd = h.menu.find(d => d.name === name);
+        if (hd) { category = hd.category; break; }
+      }
+    }
+
+    dishes.push({ name, avg, count, latest, category });
+  }
+
+  // Filter
+  if (rankFilter !== 'all') {
+    dishes = dishes.filter(d => d.category === rankFilter);
+  }
+
+  // Sort by avg desc, then count desc
+  dishes.sort((a,b) => b.avg - a.avg || b.count - a.count);
+
+  if (dishes.length === 0) {
+    rankList.innerHTML = '';
+    rankEmpty.style.display = 'block';
+    return;
+  }
+
+  rankEmpty.style.display = 'none';
+  const maxScore = 5;
+
+  rankList.innerHTML = dishes.map((d, i) => {
+    const rankClass = i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : '';
+    const barWidth = (d.avg / maxScore * 100).toFixed(0);
+
+    return `<div class="ranking-card" style="animation-delay:${i*0.05}s">
+      <div class="rank-number ${rankClass}">${i+1}</div>
+      <div class="rank-info">
+        <div class="rank-name">${d.name}</div>
+        <div class="rank-stats">评价 ${d.count} 次 · ${d.category}</div>
+        <div class="rank-bar-wrap"><div class="rank-bar" style="width:${barWidth}%"></div></div>
+      </div>
+      <div class="rank-score">${d.avg.toFixed(1)}</div>
+    </div>`;
+  }).join('');
+}
+
+// ===== Clear Today =====
+function clearToday() {
+  showConfirm('确定清空今日菜单吗？', () => {
+    const data = getAppData();
+    // Archive if there's data
+    if (data.todayMenu.length > 0) {
+      data.history.unshift({
+        date: data.todayMenu[0]?.date || getTodayStr(),
+        menu: [...data.todayMenu],
+        order: [...data.todayOrder],
+      });
+    }
+    data.todayMenu = [];
+    data.todayOrder = [];
+    data.orderDate = null;
+    saveAppData(data);
+    pickedDishes.clear();
+    if (currentRole === 'chef') renderChefPanel();
+    else if (currentRole === 'diner') renderDinerPanel();
+    showToast('已清空');
+  });
+}
+
+// ===== Utilities =====
+function getCategoryEmoji(cat) {
+  const map = {'荤菜':'🥩','素菜':'🥬','汤品':'🍲','主食':'🍚','小食':'🥟','饮品':'🧋','甜品':'🍰'};
+  return map[cat] || '🍽️';
+}
+
+function getAvgRating(name, ratings) {
+  const arr = ratings[name];
+  if (!arr || arr.length === 0) return 0;
+  return arr.reduce((s,r) => s + r.score, 0) / arr.length;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+let _modalCb = null;
+function showConfirm(msg, cb) {
+  document.getElementById('modalDesc').textContent = msg;
+  document.getElementById('modalOverlay').classList.add('show');
+  _modalCb = cb;
+}
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('show');
+  _modalCb = null;
+}
+function confirmModal() {
+  closeModal();
+  if (_modalCb) _modalCb();
+}
+
+// Initial render
+renderChefPanel();
+</script>
+</body>
+</html>
